@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="198dp" android:height="170dp" android:viewportWidth="212" android:viewportHeight="182">
+    <!-- A two-colour screen print behind the glass. -->
+    <path android:fillColor="#B79DF2" android:pathData="M18,175 Q61,145 171,148 L229,155 L224,192 L5,192 Z"/>
+    <path android:fillColor="#271934" android:pathData="M12,161 Q69,150 170,156 Q192,159 202,169 Q144,164 49,173 Z"/>
+    <!-- Vermouth bottle, cork and paper neck. -->
+    <group android:rotation="13" android:pivotX="132" android:pivotY="136">
+        <path android:fillColor="#153D3A" android:pathData="M119,13 L142,13 L144,17 L144,23 L141,26 L141,55 C141,65 165,64 165,84 L165,156 Q165,162 156,163 L105,163 Q96,163 96,155 L96,84 C96,64 120,65 120,55 L120,26 L117,24 L117,16 Z"/>
+        <path android:fillColor="#176654" android:pathData="M121,29 L133,29 L133,56 Q133,63 143,68 L140,151 L101,154 L101,81 C101,69 124,67 124,56 Z"/>
+        <path android:fillColor="#96D7AB" android:pathData="M120,29 H136 V43 H120 Z M103,84 C102,69 121,70 124,58 Q127,67 113,74 Q108,78 108,84 Z M102,128 L107,126 L107,151 L102,153 Z"/>
+        <path android:fillColor="#FF5D37" android:pathData="M117,12 Q128,10 144,12 L144,23 L117,23 Z"/>
+        <path android:fillColor="#FFD39D" android:pathData="M120,13 L128,13 L128,23 L120,23 Z"/>
+        <path android:fillColor="#FFF6CF" android:pathData="M96,87 Q120,89 165,85 L165,136 Q139,142 96,138 Z"/>
+        <path android:fillColor="#F6532B" android:pathData="M130,93 a18,19 0,1 0,0.01 0"/>
+        <path android:fillColor="#1F3E35" android:pathData="M129,104 Q118,96 131,90 Q138,98 129,104 M128,105 Q137,92 149,96 Q144,106 128,105"/>
+        <path android:fillColor="#2B1B43" android:pathData="M146,89 L165,85 L165,137 L149,139 Z" android:fillAlpha="0.13"/>
+    </group>
+    <!-- Small bitter bottle -->
+    <group android:rotation="-9" android:pivotX="177" android:pivotY="135">
+        <path android:fillColor="#501631" android:pathData="M169,61 H186 V84 Q186,90 195,91 Q204,94 204,105 V165 Q204,171 198,171 H157 Q151,171 151,165 V106 Q151,94 160,91 Q169,89 169,84 Z"/>
+        <path android:fillColor="#B52936" android:pathData="M173,70 H180 V88 Q180,93 187,94 L187,166 H156 V107 Q156,97 165,94 Q173,92 173,84 Z"/>
+        <path android:fillColor="#271934" android:pathData="M166,56 H189 V67 H166 Z"/>
+        <path android:fillColor="#FFD06A" android:pathData="M169,72 H186 V80 H169 Z M151,110 Q179,106 204,109 V151 H151 Z"/>
+        <path android:fillColor="#EF582F" android:pathData="M154,138 L182,112 L202,121 L171,148 L154,148 Z"/>
+        <path android:fillColor="#FFF2CD" android:pathData="M178,111 Q181,129 194,130 Q181,132 178,145 Q176,132 161,130 Q176,128 178,111 Z"/>
+        <path android:fillColor="#F7956D" android:pathData="M155,107 Q156,94 171,95 Q162,98 161,107 Z M155,155 H160 V165 H155 Z"/>
+    </group>
+    <!-- Citrus wheel with a cutout. -->
+    <group android:rotation="-18" android:pivotX="58" android:pivotY="75">
+        <path android:fillColor="#FF571F" android:pathData="M55,39 a35,35 0,1 0,0.01 0"/>
+        <path android:fillColor="#FFDC78" android:pathData="M56,43 a31,31 0,1 0,0.01 0"/>
+        <path android:fillColor="#FF8A1C" android:pathData="M56,71 L45,49 Q53,44 66,48 Z M61,70 L69,50 Q78,54 82,67 Z M61,74 L83,71 Q86,82 79,89 Z M53,71 L30,69 Q32,57 42,51 Z M53,75 L37,93 Q29,87 29,73 Z"/>
+    </group>
+    <path android:fillColor="#282037" android:pathData="M73,89 Q78,48 112,36 Q111,66 73,89 Z"/>
+    <path android:fillColor="#268561" android:pathData="M73,85 Q61,47 86,29 Q95,53 73,85 Z"/>
+    <path android:fillColor="#FFE6B7" android:pathData="M72,83 L82,43 L76,82 Z"/>
+    <!-- Coupe, foot, reflection, cherry pick -->
+    <path android:fillColor="#2A1838" android:pathData="M14,81 Q17,73 73,78 Q132,81 131,90 C128,116 101,125 75,125 L73,158 Q74,162 102,167 Q104,172 70,171 Q20,169 34,164 L65,158 L67,124 C39,121 19,111 14,81 Z"/>
+    <path android:fillColor="#FFF9E8" android:pathData="M14,78 Q39,73 125,83 C125,110 97,120 71,120 L69,159 L94,166 Q65,169 36,164 L63,159 L65,119 C32,118 13,97 14,78 Z"/>
+    <path android:fillColor="#FD5027" android:pathData="M18,84 Q74,92 120,90 Q114,118 68,117 Q25,115 18,84 Z"/>
+    <path android:fillColor="#CC1D42" android:pathData="M74,117 Q106,112 110,90 L121,89 Q114,114 74,117 Z"/>
+    <path android:fillColor="#FFAF4C" android:pathData="M17,82 C20,72 125,79 122,88 C119,97 10,91 17,82 Z"/>
+    <path android:fillColor="#FFE4A9" android:pathData="M32,87 C33,88 73,90 76,88 L59,83 L37,84 Z M28,94 Q32,95 39,95 L49,110 Q33,105 28,94"/>
+    <path android:strokeColor="#291833" android:strokeLineCap="round" android:strokeWidth="2.8" android:pathData="M87,84 L129,45"/>
+    <path android:fillColor="#9D183D" android:pathData="M95,65 a11,11 0,1 0,0.01 0"/>
+    <path android:fillColor="#FF6A52" android:pathData="M88,76 Q87,70 94,69 Q90,72 91,75 Z"/>
+    <path android:fillColor="#FFF9E8" android:pathData="M45,5 Q47,19 59,20 Q46,22 45,34 Q43,21 31,20 Q42,19 45,5 M198,17 Q200,29 209,29 Q200,31 198,43 Q197,31 187,29 Q196,27 198,17 M23,117 Q25,129 34,130 Q25,132 23,142 Q22,132 12,130 Q22,128 23,117 Z"/>
+    <path android:fillColor="#523493" android:pathData="M96,5 Q97,13 104,14 Q97,15 96,22 Q95,15 88,14 Q95,13 96,5 M10,42 Q11,49 18,50 Q11,51 10,59 Q9,51 2,50 Q9,49 10,42 Z"/>
+</vector>
