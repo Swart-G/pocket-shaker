@@ -8,15 +8,15 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 55
     env:
       DERIVED_DATA: ${{ github.workspace }}/build/DerivedData
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -26,11 +26,14 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list devices available
+          mkdir -p build
           udid=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          phones = [d for version, items in devices.items() if ".iOS-" in version
-                    for d in items if d["name"].startswith("iPhone")]
+          ios = [key for key, items in devices.items() if ".iOS-" in key
+                 and any(d["name"].startswith("iPhone") for d in items)]
+          newest = max(ios, key=lambda key: tuple(map(int, key.split(".iOS-")[1].split("-"))))
+          phones = [d for d in devices[newest] if d["name"].startswith("iPhone")]
           print(next((p for p in phones if "Pro" in p["name"]), phones[0])["udid"])
           ')
           echo "SIMULATOR_ID=$udid" >> "$GITHUB_ENV"
@@ -50,7 +53,7 @@ jobs:
           if [ -d build/iPhone.xcresult ]; then
             xcrun xcresulttool export attachments --path build/iPhone.xcresult --output-path build/screenshots
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: iPhone-tests
@@ -76,7 +79,7 @@ jobs:
           zip -qry PocketShaker-unsigned.ipa Payload
           shasum -a 256 PocketShaker-unsigned.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: PocketShaker-unsigned
           path: build/PocketShaker-unsigned.ipa
