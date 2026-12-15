@@ -1,0 +1,84 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 55
+    env:
+      DERIVED_DATA: ${{ github.workspace }}/build/DerivedData
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Select iPhone simulator
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [d for version, items in devices.items() if ".iOS-" in version
+                    for d in items if d["name"].startswith("iPhone")]
+          print(next((p for p in phones if "Pro" in p["name"]), phones[0])["udid"])
+          ')
+          echo "SIMULATOR_ID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$udid" -b
+
+      - name: Build and test on iPhone
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/PocketShaker.xcodeproj -scheme PocketShaker \
+            -configuration Debug -destination "id=$SIMULATOR_ID" -parallel-testing-enabled NO \
+            -derivedDataPath "$DERIVED_DATA" -resultBundlePath build/iPhone.xcresult \
+            | tee build-iphone.log
+
+      - name: Export simulator screenshots
+        if: always()
+        run: |
+          if [ -d build/iPhone.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/iPhone.xcresult --output-path build/screenshots
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iPhone-tests
+          path: |
+            build/screenshots
+            build-iphone.log
+          retention-days: 7
+
+      - name: Run common tests on Kotlin Native
+        run: ./gradlew :shared:iosSimulatorArm64Test --console=plain
+
+      - name: Build unsigned iPhone and iPad release
+        run: |
+          xcodebuild build -project ios/PocketShaker.xcodeproj -scheme PocketShaker \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED_DATA" CODE_SIGNING_ALLOWED=NO
+          mkdir -p build/Payload
+          ditto "$DERIVED_DATA/Build/Products/Release-iphoneos/PocketShaker.app" build/Payload/PocketShaker.app
+          cd build
+          test -s Payload/PocketShaker.app/PocketShaker
+          cmp ../shared/build/generated/recipe-index/files/catalog.bin \
+            Payload/PocketShaker.app/compose-resources/composeResources/dev.rodip.pocketshaker.resources/files/catalog.bin
+          zip -qry PocketShaker-unsigned.ipa Payload
+          shasum -a 256 PocketShaker-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketShaker-unsigned
+          path: build/PocketShaker-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
