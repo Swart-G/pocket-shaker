@@ -70,7 +70,14 @@ final class PocketShakerUITests: XCTestCase {
 
         // Exercise the iPad popover as well as the iPhone share sheet without sending anything.
         app.buttons["Поделиться списком"].tap()
-        XCTAssertEqual(app.state, .runningForeground)
+        // UIKit loads the activities asynchronously, even after the host app is idle.
+        let activities = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ OR label BEGINSWITH %@ OR label IN %@",
+            "ActivityListView", "Покупки для коктейлей", ["Copy", "Скопировать", "Копировать"] as NSArray
+        )).firstMatch
+        let isPresented = activities.waitForExistence(timeout: 45)
         capture("Share")
+        XCTAssertTrue(isPresented, "Share sheet did not open\n\(app.debugDescription)")
+        XCTAssertEqual(app.state, .runningForeground)
     }
 }
