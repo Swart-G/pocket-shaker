@@ -63,6 +63,26 @@ class CatalogTest {
         assertTrue("31-шт" in changed.bought)
     }
 
+    @Test fun fixedPointKeepsFractionalAndMixedUnitsExact() {
+        assertEquals("0,099\u00A0мл", dose(bitter, "0.001").label(99))
+        assertEquals("2,8\u00A0л", dose(tonic, "2.800", "л").label())
+        assertFailsWith<IllegalArgumentException> { "0.0001".toThousandths() }
+        val jug = Recipe(4, "Кувшин", listOf(dose(tonic, "1.25", "л"), dose(tonic, "0.3")), emptyList())
+        val list = Catalog(listOf(jug), listOf(tonic), emptyMap()).shoppingList(mapOf(4 to 3))
+        assertEquals("3750,9\u00A0мл", list.single().label())
+    }
+
+    @Test fun menuCapsServingsAndRetainsOnlyUnchangedOrReducedPurchases() {
+        val plan = mapOf(negroni.id to 2)
+        val checked = Library(plan = plan, bought = catalog.shoppingList(plan).map { it.key }.toSet())
+        val reduced = checked.withServings(catalog, negroni.id, 1)
+        assertEquals(checked.bought, reduced.bought)
+        val increased = reduced.withServings(catalog, negroni.id, 100)
+        assertEquals(99, increased.plan[negroni.id])
+        assertTrue(increased.bought.isEmpty())
+        assertEquals(Library(), checked.withServings(catalog, negroni.id, 0))
+    }
+
     @Test fun russianCounts() {
         assertEquals("1 коктейль", 1.drinks())
         assertEquals("12 коктейлей", 12.drinks())
