@@ -127,7 +127,7 @@ abstract class CompileCatalog : DefaultTask() {
 }
 
 val compileCatalog = tasks.register<CompileCatalog>("compileCatalog") {
-    source.set(layout.projectDirectory.file("src/main/catalog.json"))
+    source.set(rootProject.layout.projectDirectory.file("shared/catalog.json"))
     destination.set(layout.buildDirectory.dir("generated/recipe-index"))
 }
 

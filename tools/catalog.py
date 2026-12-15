@@ -18,7 +18,7 @@ from download import CACHE, ROOT, pages
 
 PARSER = ROOT / ".work/DrinkGenius-Bot/website_scraper.py"
 PIN = "4434c3aad6e48a0c1d8f4b244114f4d79d45a1750755856658ad87469dbaf23b"
-DEST = ROOT / "app/src/main/catalog.json"
+DEST = ROOT / "shared/catalog.json"
 GROUPS = ["Крепость", "Вкус", "Основа", "Группа", "Серия", "Цвет", "Метод"]
 SPIRIT = {"крепкие", "слабоалкогольные"}
 

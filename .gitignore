@@ -11,3 +11,14 @@ local.properties
 .signing/
 dist/
 __pycache__/
+
+# Xcode user state and local Apple signing files
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.ipa
+*.p12
+*.mobileprovision
+*.xcconfig.local
