@@ -83,7 +83,12 @@ xcodebuild build -project ios/PocketShaker.xcodeproj -scheme PocketShaker \
   -derivedDataPath build/DerivedData
 ```
 
-В [GitHub Actions](https://github.com/Swart-G/pocket-shaker/actions/workflows/ios.yml) можно вручную запустить проверку **iOS** для ветки `main`. После успешной проверки артефакт `PocketShaker-unsigned` содержит неподписанный IPA для iPhone и iPad. Перед установкой на устройство потребуется подпись Apple. Артефакты хранятся семь дней.
+В [GitHub Actions](https://github.com/Swart-G/pocket-shaker/actions/workflows/ios.yml) можно вручную запустить **iOS** для ветки `main`. Вариант `all` по умолчанию запускает два независимых задания на macOS. При необходимости выберите одно из них.
+
+- `tests` запускает один и тот же интерфейсный тест на iPhone в светлой теме и iPad в тёмной. В артефакте `iOS-tests` остаются снимки и журналы. Отчёты тестов Kotlin/Native сохраняются в `Kotlin-Native-tests`.
+- `release` собирает оптимизированную версию для устройств и сверяет каталог. В артефакте `PocketShaker-unsigned` находится неподписанный IPA для iPhone и iPad. Для установки на устройство нужна подпись Apple.
+
+Артефакты хранятся семь дней. При запуске `all` проверяйте результат обоих заданий.
 
 ## Проверки
 
@@ -94,7 +99,7 @@ xcodebuild build -project ios/PocketShaker.xcodeproj -scheme PocketShaker \
 
 Общие тесты проверяют подбор, фильтры, дозировки, покупки и работу кеша без сети. Тесты Android проверяют комплектность каталога, каждую бутылку по отдельности, сохранение данных и работу экранов в Compose на Robolectric API 35. Кадры тестового интерфейса сохраняются в `android/build/screenshots/`. Для проверки шагов с реальным запросом к Inshaker выполните `SHAKER_LIVE=true ./gradlew :app:testDebugUnitTest --rerun`.
 
-На Mac с Apple Silicon запустите `./gradlew :shared:iosSimulatorArm64Test`, на Intel Mac — `./gradlew :shared:iosX64Test`. Для проверки интерфейса выберите симулятор в Xcode и запустите **Product → Test**. Тест отмечает джин, проверяет 44 рецепта, сохраняет «Джин тоник» в избранное и проверяет бар и избранное после перезапуска. Для этого используется отдельное хранилище настроек.
+На Mac с Apple Silicon запустите `./gradlew :shared:iosSimulatorArm64Test`, на Intel Mac — `./gradlew :shared:iosX64Test`. Для проверки интерфейса выберите симулятор в Xcode и запустите **Product → Test**. Тест отмечает джин, проверяет 44 рецепта, сохраняет «Джин тоник» в избранное и собирает покупки на две порции. После перезапуска он проверяет сохранённые данные и открывает системное меню «Поделиться». Для этого используется отдельное хранилище настроек.
 
 На Linux можно дополнительно проверить компиляцию Kotlin-кода для iPhone и симулятора. Для сборки самого приложения и запуска симулятора требуется macOS.
 
