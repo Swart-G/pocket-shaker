@@ -1,10 +1,5 @@
 package dev.rodip.pocketshaker
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import androidx.core.net.toUri
-import android.widget.Toast
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -16,13 +11,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
+import org.jetbrains.compose.resources.painterResource
+import dev.rodip.pocketshaker.resources.*
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,26 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 
 val Edge = 18.dp
 val PageWidth = 1080.dp
-
-fun openSource(context: Context, url: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "Установите браузер, чтобы открыть Inshaker", Toast.LENGTH_LONG).show()
-    }
-}
-
-fun share(context: Context, message: String) {
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, message)
-    }
-    context.startActivity(Intent.createChooser(intent, "Поделиться"))
-}
 
 @Composable
 fun PrimaryButton(
@@ -238,14 +219,14 @@ fun HomeBarPrint(bar: Set<Int>, count: Int, onClick: () -> Unit) {
         if (count > 0) "${count.drinks()} по вашему выбору" else "Добавьте ещё бутылку"
     } else "Выберите алкоголь,\nкоторый есть дома"
     BoxWithConstraints(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Lilac)
+        Modifier.fillMaxWidth().testTag("home-bar").clip(RoundedCornerShape(24.dp)).background(Lilac)
             .clickable(role = Role.Button, onClick = onClick)
     ) {
         val compact = maxWidth < 322.dp
         val wide = maxWidth > 530.dp
         val artWidth = if (wide) 218.dp else maxWidth * .50f
         Image(
-            painterResource(R.drawable.bar_print), null,
+            painterResource(Res.drawable.bar_print), null,
             Modifier.align(Alignment.BottomEnd).width(artWidth).offset(x = if (compact) 18.dp else 4.dp, y = 4.dp),
             contentScale = ContentScale.FillWidth
         )

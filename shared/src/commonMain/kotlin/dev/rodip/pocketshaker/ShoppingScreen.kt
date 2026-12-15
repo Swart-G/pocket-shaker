@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -25,7 +24,6 @@ fun ShoppingScreen() {
     val model = session.model
     val lib = model.library
     val data = session.data
-    val ctx = LocalContext.current
     val cart = remember(lib.plan) { data.shoppingList(lib.plan) }
     var hideBar by rememberSaveable { mutableStateOf(true) }
     val products = if (hideBar) cart.filterNot { it.ingredient.id in lib.bar } else cart
@@ -35,7 +33,7 @@ fun ShoppingScreen() {
         TitleBar("Покупки") {
             if (cart.isNotEmpty()) {
                 Action(Symbol.Send, "Поделиться списком", enabled = remaining.isNotEmpty()) {
-                    share(ctx, "Покупки для коктейлей\n" + remaining.joinToString("\n") { "${it.ingredient.name} — ${it.label()}" })
+                    session.device.share("Покупки для коктейлей\n" + remaining.joinToString("\n") { "${it.ingredient.name} — ${it.label()}" })
                 }
                 Action(Symbol.Trash, "Очистить список покупок") { showDialog = true }
             }

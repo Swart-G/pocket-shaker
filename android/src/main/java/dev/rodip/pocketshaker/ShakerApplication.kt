@@ -1,15 +1,17 @@
 package dev.rodip.pocketshaker
 
 import android.app.Application
-import coil.ImageLoader
-import coil.ImageLoaderFactory
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 /** Photos and HTML share DNS, TLS connections and retries when the network changes. */
-class ShakerApplication : Application(), ImageLoaderFactory {
-    override fun newImageLoader() = ImageLoader.Builder(this)
-        .okHttpClient { client }
+open class ShakerApplication : Application(), SingletonImageLoader.Factory {
+    override fun newImageLoader(context: PlatformContext) = ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(client)) }
         .build()
 
     companion object {

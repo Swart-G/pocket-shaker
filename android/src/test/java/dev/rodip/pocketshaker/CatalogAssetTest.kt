@@ -1,5 +1,7 @@
 package dev.rodip.pocketshaker
 
+import kotlinx.coroutines.runBlocking
+import okio.Path.Companion.toOkioPath
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -19,7 +21,7 @@ import java.io.IOException
 class CatalogAssetTest {
     private val app get() = RuntimeEnvironment.getApplication()
     private val catalog by lazy {
-        app.assets.open("catalog.bin").use(::readCatalog)
+        runBlocking { loadCatalog() }
     }
 
     @Test fun completeIndex() {
@@ -39,7 +41,7 @@ class CatalogAssetTest {
         assertTrue(recipes.all { r ->
             r.slug.startsWith("${r.id}-") && r.name.isNotBlank() && r.photo.startsWith("/uploads/") &&
                 r.tags.isNotEmpty() && r.rating in 0.0..5.0 && r.published.isNotEmpty() && r.parts.isNotEmpty() &&
-                r.parts.all { p -> p.amount.signum() > 0 && p.unit in setOf("г", "мл", "шт", "л", "кг") }
+                r.parts.all { p -> p.thousandths > 0 && p.unit in setOf("г", "мл", "шт", "л", "кг") }
         })
         val usage = recipes.flatMap { it.parts }.groupingBy { it.ingredient.id }.eachCount()
         products.forEach { assertEquals(it.name, it.uses, usage[it.id]) }
@@ -124,11 +126,11 @@ class CatalogAssetTest {
         }
     }
 
-    @Test fun readsCachedPagesWithoutAConnection() {
+    @Test fun readsCachedPagesWithoutAConnection() = runBlocking {
         val dir = File(app.cacheDir, "test-steps").apply { mkdirs() }
         val recipe = catalog.byId.getValue(55)
         val product = catalog.ingredients.getValue(799)
-        val local = InshakerPages(dir)
+        val local = InshakerPages(dir.toOkioPath()) { error("Unexpected request") }
         try {
             dir.resolve("${recipe.slug}.json").writeText("""["Первый шаг","Второй шаг"]""")
             dir.resolve("good-${product.id}.json").writeText("""["Описание"]""")
@@ -141,7 +143,7 @@ class CatalogAssetTest {
         }
     }
 
-    @Test fun disconnectedAndEmptyResponsesAreNotCached() {
+    @Test fun disconnectedAndEmptyResponsesAreNotCached() = runBlocking {
         val directory = File(app.cacheDir, "test-reconnect")
         val recipe = catalog.byId.getValue(13)
         var calls = 0
@@ -157,11 +159,14 @@ class CatalogAssetTest {
                 .code(200).message("OK").body(html.toResponseBody()).build()
         }.build()
         try {
-            val pages = InshakerPages(directory, client::newCall)
-            repeat(2) { assertThrows(IOException::class.java) { pages.instructions(recipe) } }
+            val pages = InshakerPages(directory.toOkioPath()) { requestPage(it, client::newCall) }
+            repeat(2) {
+                val failure = runCatching { pages.instructions(recipe) }.exceptionOrNull()
+                assertTrue("Unexpected result: $failure", failure is IOException)
+            }
             val expected = Instructions.Ready(listOf("Первый шаг", "Второй шаг"), "Описание")
             assertEquals(expected, pages.instructions(recipe))
-            assertEquals(expected, InshakerPages(directory, client::newCall).instructions(recipe))
+            assertEquals(expected, InshakerPages(directory.toOkioPath()) { requestPage(it, client::newCall) }.instructions(recipe))
             assertEquals(3, calls)
         } finally {
             directory.deleteRecursively()

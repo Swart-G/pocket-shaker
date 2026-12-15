@@ -1,6 +1,6 @@
 package dev.rodip.pocketshaker
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -77,14 +76,13 @@ fun IngredientScreen(item: Ingredient) {
     val session = LocalSession.current
     val model = session.model
     val inBar = item.id in model.library.bar
-    val ctx = LocalContext.current
     val description by produceState<String?>(null, item.id) { value = model.description(item) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var order by rememberSaveable { mutableStateOf(Order.Popular) }
     val recipes = remember(item, order) { session.data.search(filters = Filters(include = setOf(item.id), order = order)) }
     Column(Modifier.fillMaxSize()) {
         TitleBar("Ингредиент", session.back) {
-            Action(Symbol.Share, "Открыть на Inshaker") { openSource(ctx, "$SOURCE/goods/${item.id}") }
+            Action(Symbol.Share, "Открыть на Inshaker") { session.device.openSource("$SOURCE/goods/${item.id}") }
         }
         LazyVerticalGrid(
             columns(), contentPadding = PaddingValues(start = Edge, end = Edge, bottom = 22.dp),
@@ -118,7 +116,7 @@ fun IngredientScreen(item: Ingredient) {
                             Text(if (expanded) "Свернуть" else "Подробнее")
                         }
                         Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { openSource(ctx, "$SOURCE/goods/${item.id}") }) {
+                        TextButton(onClick = { session.device.openSource("$SOURCE/goods/${item.id}") }) {
                             Text("Inshaker", style = body(13), color = Muted)
                             Glyph(Symbol.Share, Modifier.padding(start = 4.dp), size = 14.dp, color = Muted)
                         }

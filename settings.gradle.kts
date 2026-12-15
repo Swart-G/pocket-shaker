@@ -15,5 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PocketShaker"
-include(":app")
+include(":app", ":shared")
 project(":app").projectDir = file("android")

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -13,9 +13,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
+import dev.rodip.pocketshaker.resources.*
+import org.jetbrains.compose.resources.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -56,28 +58,41 @@ val Berry @Composable get() = MaterialTheme.colorScheme.error
 val Pine @Composable get() = MaterialTheme.colorScheme.secondary
 val Mint @Composable get() = MaterialTheme.colorScheme.secondaryContainer
 
-val Body = FontFamily(
-    Font(R.font.onest_400), Font(R.font.onest_500, FontWeight.Medium),
-    Font(R.font.onest_600, FontWeight.SemiBold), Font(R.font.onest_700, FontWeight.Bold)
-)
-val Display = FontFamily(Font(R.font.unbounded_700, FontWeight.Bold))
+@Composable
+fun windowWidthDp() = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp().value }
 
+private val Body = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+private val Display = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
+
+@Composable
 fun body(size: Int = 15, weight: FontWeight = FontWeight.Normal) = TextStyle(
-    fontFamily = Body, fontWeight = weight, fontSize = size.sp,
-    lineHeight = (size * 1.33).sp, letterSpacing = (-0.13).sp,
-    platformStyle = PlatformTextStyle(includeFontPadding = false)
+    fontFamily = Body.current, fontWeight = weight, fontSize = size.sp,
+    lineHeight = (size * 1.33).sp, letterSpacing = (-0.13).sp
 )
+@Composable
 fun bold(size: Int = 15) = body(size, FontWeight.SemiBold)
+@Composable
 fun heading(size: Int = 22) = TextStyle(
-    fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = size.sp,
-    lineHeight = (size * 1.22).sp, letterSpacing = (-size * .036).sp,
-    platformStyle = PlatformTextStyle(includeFontPadding = false)
+    fontFamily = Display.current, fontWeight = FontWeight.Bold, fontSize = size.sp,
+    lineHeight = (size * 1.22).sp, letterSpacing = (-size * .036).sp
 )
 
 val Control = RoundedCornerShape(16.dp)
 
 @Composable
 fun ShakerTheme(content: @Composable () -> Unit) {
+    val bodyFont = FontFamily(
+        Font(Res.font.onest_400), Font(Res.font.onest_500, FontWeight.Medium),
+        Font(Res.font.onest_600, FontWeight.SemiBold), Font(Res.font.onest_700, FontWeight.Bold)
+    )
+    val displayFont = FontFamily(Font(Res.font.unbounded_700, FontWeight.Bold))
+    CompositionLocalProvider(Body provides bodyFont, Display provides displayFont) {
+        ShakerColorsAndType(content)
+    }
+}
+
+@Composable
+private fun ShakerColorsAndType(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (androidx.compose.foundation.isSystemInDarkTheme()) night else day,
         typography = Typography(

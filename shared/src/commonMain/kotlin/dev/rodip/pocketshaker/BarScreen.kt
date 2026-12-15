@@ -1,6 +1,6 @@
 package dev.rodip.pocketshaker
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
@@ -138,7 +139,7 @@ fun BarPicker(editing: Boolean) {
                         count == 0 -> "Сохранить выбор"
                         else -> "Показать ${count.drinks()}"
                     },
-                    Modifier.fillMaxWidth(), enabled = chosen.isNotEmpty() || editing
+                    Modifier.fillMaxWidth().testTag("save-bar"), enabled = chosen.isNotEmpty() || editing
                 ) {
                     focus.clearFocus()
                     session.model.setBar(chosen)
@@ -167,7 +168,7 @@ fun ProductRow(
     item: Ingredient, selected: Boolean? = null, onClick: () -> Unit, end: @Composable () -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(role = if (selected == null) Role.Button else Role.Checkbox, onClick = onClick)
+        Modifier.fillMaxWidth().testTag("product-${item.id}").clickable(role = if (selected == null) Role.Button else Role.Checkbox, onClick = onClick)
             .then(if (selected == null) Modifier else Modifier.semantics {
                 stateDescription = if (selected) "Выбрано" else "Не выбрано"
             }).padding(horizontal = Edge, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically

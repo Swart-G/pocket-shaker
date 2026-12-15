@@ -1,6 +1,6 @@
 package dev.rodip.pocketshaker
 
-import java.math.BigDecimal
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 const val SOURCE = "https://ru.inshaker.com"
@@ -72,15 +72,25 @@ fun List<Ingredient>.matching(query: String): List<Ingredient> {
         }
 }
 
-data class Measure(val ingredient: Ingredient, val amount: BigDecimal, val unit: String) {
+/** Fixed-point thousandths prevent rounding errors when scaling and summing the menu. */
+fun String.toThousandths(): Long {
+    val whole = substringBefore('.')
+    val fraction = substringAfter('.', "")
+    require(whole.length in 1..6 && fraction.length <= 3 && all { it in '0'..'9' || it == '.' })
+    return whole.toLong() * 1000 + fraction.padEnd(3, '0').toLong()
+}
+
+data class Measure(val ingredient: Ingredient, val thousandths: Long, val unit: String) {
     fun label(servings: Int = 1): String {
-        val number = (amount * servings.toBigDecimal()).stripTrailingZeros().toPlainString()
-        return number.replace('.', ',') + "\u00A0" + unit
+        val total = thousandths * servings
+        val fraction = (total % 1000).toString().padStart(3, '0').trimEnd('0')
+        val number = (total / 1000).toString() + if (fraction.isEmpty()) "" else ",$fraction"
+        return "$number\u00A0$unit"
     }
     val key get() = "${ingredient.id}-$unit"
     fun baseUnits(): Measure = when (unit) {
-        "л" -> copy(amount = amount.movePointRight(3), unit = "мл")
-        "кг" -> copy(amount = amount.movePointRight(3), unit = "г")
+        "л" -> copy(thousandths = thousandths * 1000, unit = "мл")
+        "кг" -> copy(thousandths = thousandths * 1000, unit = "г")
         else -> this
     }
 }
@@ -117,7 +127,7 @@ class Recipe(
     val index = "$titleKey $englishKey $compactTitle $compactEnglish " +
         parts.joinToString(" ") { it.ingredient.index } + " " + tags.joinToString(" ").key() +
         " " + author?.index.orEmpty()
-    val ratingLabel get() = rating.toBigDecimal().setScale(1, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ',')
+    val ratingLabel get() = (rating * 10).roundToInt().let { "${it / 10},${it % 10}" }
 
     fun available(bar: Set<Int>): Boolean = alcohol.isNotEmpty() && alcohol.all { it.id in bar }
 
@@ -254,9 +264,9 @@ private fun editDistance(a: String, b: String): Int {
 /** Quantities in a different unit (e.g. pieces and grams) are separate purchases. */
 fun Catalog.shoppingList(plan: Map<Int, Int>): List<Measure> = plan.entries
     .flatMap { (id, count) ->
-        byId[id]?.parts.orEmpty().map { it.copy(amount = it.amount * count.toBigDecimal()).baseUnits() }
+        byId[id]?.parts.orEmpty().map { it.copy(thousandths = it.thousandths * count).baseUnits() }
     }.groupBy(Measure::key).values
-    .map { items -> items.first().copy(amount = items.sumOf { it.amount }) }
+    .map { items -> items.first().copy(thousandths = items.sumOf { it.thousandths }) }
     .sortedWith(compareByDescending<Measure> { it.ingredient.alcohol }.thenBy { it.ingredient.name })
 
 fun Int.forms(one: String, few: String, many: String): String = when {

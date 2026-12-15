@@ -19,15 +19,21 @@ import java.io.File
 class PocketUiTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
     private val live = System.getenv("SHAKER_LIVE") == "true"
-    private val model get() = ViewModelProvider(ui.activity)[ShakerModel::class.java]
+    private val owner get() = ViewModelProvider(ui.activity)[AndroidShakerModel::class.java]
+    private val model get() = owner.model
+    private val app get() = owner.getApplication<android.app.Application>()
 
     @org.junit.After fun clearLibrary() {
-        model.getApplication<android.app.Application>().getSharedPreferences("library", 0).edit().clear().commit()
+        val prefs = app.getSharedPreferences("library", 0)
+        check(prefs.edit().clear().commit())
+        check(prefs.all.isEmpty())
+        check(LibraryStore(app).load(requireNotNull(model.catalog)) == Library())
     }
 
     private fun start() {
         ui.waitUntil(15000) { model.catalog != null || model.loadError }
         check(!model.loadError)
+        check(model.library == Library()) { "Expected empty library, found ${model.library}" }
         ui.onNodeWithText("Pocket Shaker").assertExists()
     }
 
@@ -64,8 +70,8 @@ class PocketUiTest {
         ui.onNodeWithText("Показать ", substring = true).performClick()
         ui.onNodeWithText("Негрони").assertExists()
         picture("bar-three")
-        val saved = LibraryStore(model.getApplication()).load(requireNotNull(model.catalog))
-        check(saved.bar == setOf(799, 36, 47)) { "Loaded $saved actual ${model.library} from ${model.getApplication<android.app.Application>().getSharedPreferences("library", 0).all}" }
+        val saved = LibraryStore(app).load(requireNotNull(model.catalog))
+        check(saved.bar == setOf(799, 36, 47)) { "Loaded $saved actual ${model.library} from ${app.getSharedPreferences("library", 0).all}" }
         ui.activityRule.scenario.recreate()
         ui.onNodeWithText("Негрони").assertExists()
         ui.onNodeWithText("Изменить").performClick()

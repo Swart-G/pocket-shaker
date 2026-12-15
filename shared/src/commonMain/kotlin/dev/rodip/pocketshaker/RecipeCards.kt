@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -26,7 +27,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 
 private val prints = listOf(
     Color(0xFFA9D7ED) to Color(0xFFE5522C),
@@ -108,7 +109,7 @@ fun FavoriteAction(recipe: Recipe, modifier: Modifier = Modifier) {
     Action(
         icon = if (isFavorite) Symbol.Saved else Symbol.Heart,
         label = (if (isFavorite) "Убрать из избранного" else "В избранное") + ", " + recipe.name,
-        modifier = modifier, color = if (isFavorite) HeartRed else PrintInk,
+        modifier = modifier.testTag("favorite-${recipe.id}"), color = if (isFavorite) HeartRed else PrintInk,
         background = Color.White.copy(alpha = .94f), size = 18.dp
     ) { model.toggleFavorite(recipe) }
 }
@@ -119,7 +120,7 @@ fun RecipeCard(recipe: Recipe, modifier: Modifier = Modifier, barView: Boolean =
     val missing = if (barView) recipe.missingOne(session.model.library.bar) else null
     val isReady = !barView && recipe.available(session.model.library.bar)
     Column(
-        modifier.clip(RoundedCornerShape(17.dp,17.dp,6.dp,6.dp)).clickable(role = Role.Button) {
+        modifier.testTag("recipe-${recipe.id}").clip(RoundedCornerShape(17.dp,17.dp,6.dp,6.dp)).clickable(role = Role.Button) {
             session.recipe(recipe.id)
         }
     ) {
@@ -164,7 +165,7 @@ fun RecipeCard(recipe: Recipe, modifier: Modifier = Modifier, barView: Boolean =
 
 @Composable
 fun columns(): GridCells {
-    val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val width = windowWidthDp()
     val min = when {
         width < 350 -> 130.dp
         width < 500 -> 145.dp

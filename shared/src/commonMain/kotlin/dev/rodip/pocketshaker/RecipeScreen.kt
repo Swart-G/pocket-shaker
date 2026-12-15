@@ -1,6 +1,6 @@
 package dev.rodip.pocketshaker
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,8 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -30,7 +28,6 @@ fun RecipeScreen(recipe: Recipe) {
     val session = LocalSession.current
     val model = session.model
     val lib = model.library
-    val ctx = LocalContext.current
     val inPlan = lib.plan[recipe.id]
     var portions by rememberSaveable { mutableIntStateOf(inPlan ?: 1) }
     var section by rememberSaveable { mutableIntStateOf(0) }
@@ -59,7 +56,7 @@ fun RecipeScreen(recipe: Recipe) {
                         Action(Symbol.Left, "Назад", color = PrintInk, background = Color.White.copy(.94f), onClick = session.back)
                         Spacer(Modifier.weight(1f))
                         Action(Symbol.Send, "Поделиться рецептом", color = PrintInk, background = Color.White.copy(.94f), size = 19.dp) {
-                            share(ctx, "${recipe.name} — ${recipe.url}")
+                            session.device.share("${recipe.name} — ${recipe.url}")
                         }
                         FavoriteAction(recipe)
                     }
@@ -224,7 +221,7 @@ fun RecipeScreen(recipe: Recipe) {
                 }
             }
             item {
-                TextButton(onClick = { openSource(ctx, recipe.url) }, modifier = Modifier.padding(start = 6.dp, top = 5.dp)) {
+                TextButton(onClick = { session.device.openSource(recipe.url) }, modifier = Modifier.padding(start = 6.dp, top = 5.dp)) {
                     Text("Оригинал на Inshaker")
                     Glyph(Symbol.Share, Modifier.padding(start = 6.dp), size = 16.dp)
                 }
@@ -241,15 +238,15 @@ fun RecipeScreen(recipe: Recipe) {
 
 @Composable
 private fun Cooking(recipe: Recipe, steps: List<String>, close: () -> Unit) {
-    val view = LocalView.current
+    val device = LocalSession.current.device
     val pager = rememberPagerState(pageCount = { steps.size })
     val scope = rememberCoroutineScope()
     val step = pager.currentPage
     BackHandler(onBack = close)
-    DisposableEffect(view) {
-        val previous = view.keepScreenOn
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = previous }
+    DisposableEffect(device) {
+        val previous = device.keepScreenOn
+        device.keepScreenOn = true
+        onDispose { device.keepScreenOn = previous }
     }
     Column(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
         TitleBar("Приготовление") { Action(Symbol.Close, "Закрыть шаги", onClick = close) }

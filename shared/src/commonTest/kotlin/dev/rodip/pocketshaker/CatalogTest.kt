@@ -1,7 +1,6 @@
 package dev.rodip.pocketshaker
 
-import org.junit.Assert.*
-import org.junit.Test
+import kotlin.test.*
 
 class CatalogTest {
     private val gin = Ingredient(799, "Лондонский сухой джин", true)
@@ -9,7 +8,7 @@ class CatalogTest {
     private val vermouth = Ingredient(36, "Красный вермут", true)
     private val tonic = Ingredient(492, "Тоник", false)
     private val ice = Ingredient(31, "Лёд в кубиках", false)
-    private fun dose(item: Ingredient, amount: String = "30", unit: String = "мл") = Measure(item, amount.toBigDecimal(), unit)
+    private fun dose(item: Ingredient, amount: String = "30", unit: String = "мл") = Measure(item, amount.toThousandths(), unit)
     private val negroni = Recipe(55, "Негрони", listOf(dose(gin), dose(bitter), dose(vermouth), dose(ice,"120","г")),
         listOf("крепкие", "горькие"), en = "Negroni")
     private val ginTonic = Recipe(368, "Джин тоник", listOf(dose(gin,"50"), dose(tonic, "150"), dose(ice, "180", "г")),

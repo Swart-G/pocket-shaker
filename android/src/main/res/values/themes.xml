@@ -1,6 +1,5 @@
 <resources>
     <color name="lilac">#DED3FD</color>
-    <color name="brand_ink">#271934</color>
     <color name="paper">#FCFBFE</color>
     <style name="Theme.PocketShaker" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>

@@ -1,6 +1,6 @@
 package dev.rodip.pocketshaker
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -71,14 +70,13 @@ fun BartenderDirectory() {
 @Composable
 fun BartenderScreen(author: Bartender) {
     val session = LocalSession.current
-    val context = LocalContext.current
     var order by rememberSaveable { mutableStateOf(Order.Popular) }
     val recipes = remember(author, order) {
         session.data.search(session.data.byAuthor.getValue(author.slug), filters = Filters(order = order))
     }
     Column(Modifier.fillMaxSize()) {
         TitleBar("Бармен", session.back) {
-            TextButton(onClick = { openSource(context, author.url) }) {
+            TextButton(onClick = { session.device.openSource(author.url) }) {
                 Text("Inshaker")
                 Glyph(Symbol.Share, Modifier.padding(start = 6.dp), size = 15.dp)
             }

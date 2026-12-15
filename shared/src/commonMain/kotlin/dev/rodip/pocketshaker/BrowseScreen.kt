@@ -1,6 +1,6 @@
 package dev.rodip.pocketshaker
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,8 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.painterResource
+import dev.rodip.pocketshaker.resources.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -54,7 +54,7 @@ fun BrowseScreen() {
     val scope = rememberCoroutineScope()
     val showTop by remember { derivedStateOf { state.firstVisibleItemIndex >= 5 } }
     val home = filters.size == 0 && query.isBlank()
-    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+    val compact = windowWidthDp() < 360
     BackHandler(!home && !showFilters) {
         if (query.isNotEmpty()) { query = ""; focus.clearFocus() }
         else filters = Filters()
@@ -67,9 +67,9 @@ fun BrowseScreen() {
         ) {
             wide("brand") {
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.brand), null, modifier = Modifier.size(35.dp))
+                    Image(painterResource(Res.drawable.brand), null, modifier = Modifier.size(35.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.app_name), style = heading(if (compact) 16 else 19), modifier = Modifier.weight(1f))
+                    Text("Pocket Shaker", style = heading(if (compact) 16 else 19), modifier = Modifier.weight(1f))
                     Action(Symbol.Book, "Справочник ингредиентов", onClick = session::browseIngredients)
                     Action(Symbol.Dice, "Случайный коктейль", color = Violet, background = Lilac, enabled = results.isNotEmpty()) {
                         results.randomOrNull()?.let { session.recipe(it.id) }
@@ -146,8 +146,8 @@ internal fun SearchWithFilters(
 
 @Composable
 fun SourceLink() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    TextButton(onClick = { openSource(context, "$SOURCE/cocktails") }, modifier = Modifier.fillMaxWidth()) {
+    val session = LocalSession.current
+    TextButton(onClick = { session.device.openSource("$SOURCE/cocktails") }, modifier = Modifier.fillMaxWidth()) {
         Text("Рецепты и фото Inshaker", style = body(13), color = Muted)
         Spacer(Modifier.width(5.dp))
         Glyph(Symbol.Share, color = Muted, size = 15.dp)
